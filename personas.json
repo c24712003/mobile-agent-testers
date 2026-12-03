@@ -214,5 +214,59 @@
     "locale": "en-IN",
     "geo": [12.9716, 77.5946],
     "device": {"name": "Galaxy S24, Chrome (Chromium)", "emulate": "Galaxy S24", "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "meapp_tw_std",
+    "platform": "android",
+    "profile": "Taiwan electrical technician, 35, reads Traditional Chinese, edits tube and cable labels daily on a standard phone.",
+    "goal": "Create a multi-segment label in Traditional Chinese, adjust segment length, font size, and letter spacing, save the file, and verify all labels and dialogs.",
+    "locale": "zh-TW",
+    "geo": [25.033, 121.5654],
+    "device": {"name": "Pixel 7, Android 14 (zh-TW)", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "meapp_tw_large",
+    "platform": "android",
+    "profile": "Senior factory supervisor in Taiwan, 62, reads Traditional Chinese, uses a small phone with 1.5x large text and high contrast.",
+    "goal": "Edit a label and inspect Settings and dialogs in Traditional Chinese, checking for truncated text, clipped controls, and tiny touch targets.",
+    "locale": "zh-TW",
+    "geo": [24.1477, 120.6736],
+    "device": {"name": "Small phone, Android 11, 150% font (zh-TW)", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.5, "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "meapp_tw_dark",
+    "platform": "android",
+    "profile": "Taiwan IT engineer, 28, reads Traditional Chinese, always uses dark mode and checks UI polish carefully.",
+    "goal": "Explore the main screen, editor, preview, and Settings in dark mode; report low-contrast text, invisible icons, and any Simplified Chinese or English leak.",
+    "locale": "zh-TW",
+    "geo": [22.6273, 120.3014],
+    "device": {"name": "Pixel 7, Android 14, dark mode (zh-TW)", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "meapp_cn_std",
+    "platform": "android",
+    "profile": "Mainland China automation engineer, 33, reads Simplified Chinese, creates wire-marker batches quickly.",
+    "goal": "Complete a full offline label editing and saving flow in Simplified Chinese, checking for untranslated English, Traditional Chinese leakage, and confusing errors.",
+    "locale": "zh-CN",
+    "geo": [31.2304, 121.4737],
+    "device": {"name": "Pixel 6, Android 13 (zh-CN)", "profile": "pixel_6", "android_api": 33, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "meapp_cn_large",
+    "platform": "android",
+    "profile": "Mainland China workshop foreman, 56, reads Simplified Chinese, uses a small phone with 1.5x large text in dark mode.",
+    "goal": "Add and edit segments, open Settings and help menus, and report any clipped labels, overlapping controls, or unreadable dark-mode text.",
+    "locale": "zh-CN",
+    "geo": [22.5431, 114.0579],
+    "device": {"name": "Small phone, Android 11, 150% font dark (zh-CN)", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.5, "theme": "dark"}
+  },
+  {
+    "id": "meapp_tw_tablet",
+    "platform": "android",
+    "profile": "Taiwan control-panel designer, 42, reads Traditional Chinese, edits complex multi-segment label sheets on a tablet.",
+    "goal": "Use the editor, segment list, and Settings on a tablet screen, checking whether toolbars, modals, and buttons adapt cleanly to the wide layout.",
+    "locale": "zh-TW",
+    "geo": [25.033, 121.5654],
+    "device": {"name": "Pixel Tablet, Android 14 (zh-TW)", "profile": "pixel_tablet", "android_api": 34, "font_scale": 1.0, "theme": "light"}
   }
 ]

@@ -217,6 +217,33 @@ class CopilotWiring(unittest.TestCase):
                     input_count += 1
         self.assertLessEqual(input_count, 25, f"workflow_dispatch has {input_count} inputs (GitHub max is 25)")
 
+    def test_meapp_zh_personas_brief_and_launcher_exist(self):
+        personas = json.loads((ROOT / "personas.json").read_text(encoding="utf-8"))
+        by_id = {p["id"]: p for p in personas}
+        expected_ids = (
+            "meapp_tw_std",
+            "meapp_tw_large",
+            "meapp_tw_dark",
+            "meapp_cn_std",
+            "meapp_cn_large",
+            "meapp_tw_tablet",
+        )
+        for pid in expected_ids:
+            self.assertIn(pid, by_id, f"missing MEAPP persona {pid}")
+            self.assertEqual(by_id[pid]["platform"], "android")
+        self.assertEqual(by_id["meapp_tw_std"]["locale"], "zh-TW")
+        self.assertEqual(by_id["meapp_cn_std"]["locale"], "zh-CN")
+
+        brief = (ROOT / "briefs/meapp.md").read_text(encoding="utf-8")
+        self.assertIn("no login", brief.lower())
+        self.assertIn("bluetooth", brief.lower())
+
+        launcher = (ROOT / "scripts/run_meapp.sh").read_text(encoding="utf-8")
+        self.assertIn("mai-code-2", launcher)
+        self.assertIn("briefs/meapp.md", launcher)
+        self.assertIn("meapp_tw_std", launcher)
+        self.assertIn("meapp_cn_std", launcher)
+
 
 if __name__ == "__main__":
     unittest.main()
