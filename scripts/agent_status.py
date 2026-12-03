@@ -13,9 +13,10 @@ import json, os, re, sys
 
 # (status, regex on the agent's final message and its stderr), first match wins
 PATTERNS = [
-    ("usage_limit", r"hit your (?:[\w-]+ )?limit|usage limit|limit reached|weekly limit"),
+    ("usage_limit", r"hit your (?:[\w-]+ )?limit|usage limit|limit reached|weekly limit|"
+                    r"max ai credits|ai credits? (?:exceeded|exhausted|limit)|premium requests? (?:exceeded|limit)"),
     ("auth", r"invalid api key|authentication_error|oauth token|please run /login|api error: 401|"
-             r"invalid bearer token|not logged in"),
+             r"invalid bearer token|not logged in|not authenticated|bad credentials|copilot_github_token"),
     ("credit", r"credit balance is too low|insufficient[_ ](?:credit|balance|quota)|billing"),
     ("rate_limit", r"rate_limit_error|api error: 429|too many requests"),
     ("overloaded", r"overloaded_error|api error: 529|overloaded"),
@@ -48,24 +49,55 @@ def read(path):
         return ""
 
 
+def _parse_jsonl(raw):
+    events = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            events.append(obj)
+    return events
+
+
 def classify(output_path, errors_path):
     """(status, details) where details has the number of turns and the cost when known."""
     raw, errors = read(output_path).strip(), read(errors_path)
+    events = []
     try:
         data = json.loads(raw) if raw else None
     except ValueError:
-        data = None
+        events = _parse_jsonl(raw)
+        data = next((m for m in reversed(events) if m.get("type") == "result"), None)
     if isinstance(data, list):   # some versions print every message: the result comes last
-        data = next((m for m in reversed(data) if isinstance(m, dict) and m.get("type") == "result"), None)
+        events = [m for m in data if isinstance(m, dict)]
+        data = next((m for m in reversed(events) if m.get("type") == "result"), None)
     details = {}
     if isinstance(data, dict):
         for key in ("num_turns", "total_cost_usd"):
             if isinstance(data.get(key), (int, float)) and not isinstance(data.get(key), bool):
                 details[key] = data[key]
+        if "num_turns" not in details and events:
+            turn_count = sum(1 for e in events if e.get("type") == "assistant.turn_start")
+            if turn_count > 0:
+                details["num_turns"] = turn_count
+        usage = data.get("usage")
+        if isinstance(usage, dict):
+            pr = usage.get("premiumRequests")
+            if isinstance(pr, (int, float)) and not isinstance(pr, bool):
+                details["premium_requests"] = pr
         if data.get("subtype") == "success" and not data.get("is_error"):
             return "finished", details
         if data.get("subtype") == "error_max_turns":
             return "max_turns", details
+        # GitHub Copilot CLI JSONL final result event
+        if data.get("type") == "result" and "exitCode" in data:
+            if data.get("exitCode") == 0:
+                return "finished", details
     text = ((data.get("result") or "") if isinstance(data, dict) else raw) + "\n" + errors
     for status, pattern in PATTERNS:
         if re.search(pattern, str(text), re.I):
@@ -81,11 +113,15 @@ def describe(status, details):
         parts.append(f"{details['num_turns']} turns")
     if "total_cost_usd" in details:
         parts.append(f"${details['total_cost_usd']:.2f}")
+    if "premium_requests" in details:
+        parts.append(f"{details['premium_requests']:g} premium")
     label = {"finished": "finished", "max_turns": "used all its turns"}.get(status) or PROBLEMS[status][1]
     return label + (f" ({', '.join(parts)})" if parts else "")
 
 
 def secret_name():
+    if os.environ.get("AGENT_CLI") == "copilot":
+        return "COPILOT_GITHUB_TOKEN"
     if os.environ.get("LLM_BASE_URL"):
         return "LLM_API_KEY"
     if os.environ.get("ANTHROPIC_API_KEY"):
