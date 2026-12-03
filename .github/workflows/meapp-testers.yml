@@ -1,0 +1,66 @@
+# One-click GitHub Actions launcher for MEAPP (Etubel Printer) Android tests.
+# Uses GitHub Copilot CLI + Microsoft MAI Code 2 (1 Premium Request per phone)
+# and dispatches the main agent-testers.yml workflow with MEAPP defaults.
+name: MEAPP testers (zh-TW / zh-CN)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Etubel/MEAPP 分支或 Commit SHA（留空 = 預設分支 main）"
+        default: ""
+      android_personas:
+        description: "要跑的 Android 測試角色（逗號分隔）"
+        default: "meapp_tw_std,meapp_tw_large,meapp_tw_dark,meapp_cn_std,meapp_cn_large,meapp_tw_tablet"
+      model:
+        description: "Copilot 模型（推薦 mai-code-2 = 1x 點數；auto = 0.33x 省點數）"
+        type: choice
+        options:
+          - mai-code-2
+          - auto
+          - claude-haiku-4.5
+        default: mai-code-2
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Agent testers for MEAPP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEAPP_REF: ${{ inputs.ref }}
+          ANDROID_PERSONAS: ${{ inputs.android_personas }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          ANDROID_BUILD="PUPPETEER_SKIP_DOWNLOAD=1 npm install --no-audit --no-fund && npm run build:with-mobile && npx cap sync android && sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle && sed -i \"s/abiFilters 'arm64-v8a', 'armeabi-v7a'/abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'/\" android/app/build.gradle && (cd android && chmod +x gradlew && ./gradlew assembleDebug)"
+
+          ARGS=(
+            workflow run agent-testers.yml
+            -R "${{ github.repository }}"
+            -f "model=$MODEL"
+            -f "source_repo=Etubel/MEAPP"
+            -f "app_dir=."
+            -f "app_id=com.etubel.me"
+            -f "brief=briefs/meapp.md"
+            -f "android_build=$ANDROID_BUILD"
+            -f "apk_path=android/app/build/outputs/apk/debug/app-debug.apk"
+            -f "android_personas=$ANDROID_PERSONAS"
+            -f "ios_personas=none"
+          )
+          [ -n "$MEAPP_REF" ] && ARGS+=(-f "ref=$MEAPP_REF")
+
+          gh "${ARGS[@]}"
+          sleep 4
+          URL=$(gh run list -R "${{ github.repository }}" --workflow agent-testers.yml -L 1 --json url -q '.[0].url')
+          echo "Triggered: $URL"
+          {
+            echo "### MEAPP 探索式測試已觸發"
+            echo "- **分支**：\`${MEAPP_REF:-main (default)}\`"
+            echo "- **模型**：\`$MODEL\`"
+            echo "- **角色**：\`$ANDROID_PERSONAS\`"
+            echo "- **執行進度**：$URL"
+          } >> "$GITHUB_STEP_SUMMARY"

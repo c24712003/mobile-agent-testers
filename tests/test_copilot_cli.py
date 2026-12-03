@@ -244,6 +244,21 @@ class CopilotWiring(unittest.TestCase):
         self.assertIn("meapp_tw_std", launcher)
         self.assertIn("meapp_cn_std", launcher)
 
+    def test_meapp_one_click_workflow_and_guide_exist(self):
+        wf = (ROOT / ".github/workflows/meapp-testers.yml").read_text(encoding="utf-8")
+        self.assertIn("MEAPP testers", wf)
+        self.assertIn("mai-code-2", wf)
+        self.assertIn("briefs/meapp.md", wf)
+        self.assertIn("Etubel/MEAPP", wf)
+        self.assertIn("actions: write", wf)
+        self.assertIn("agent-testers.yml", wf)
+
+        guide = (ROOT / "MEAPP_GUIDE.md").read_text(encoding="utf-8")
+        self.assertIn("mai-code-2", guide)
+        self.assertIn("collect.sh", guide)
+        self.assertIn("dashboard.py", guide)
+        self.assertIn("run_meapp.sh", guide)
+
 
 if __name__ == "__main__":
     unittest.main()
