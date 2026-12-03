@@ -48,9 +48,9 @@ case "$CLI" in
     # Map Claude Code shorthand aliases to Copilot CLI model IDs; pass explicit names through unchanged.
     case "${MODEL_ARG:-auto}" in
       ""|default) COPILOT_MODEL="auto" ;;
-      sonnet)     COPILOT_MODEL="claude-sonnet-4.5" ;;
+      sonnet)     COPILOT_MODEL="claude-sonnet-4.6" ;;
       haiku)      COPILOT_MODEL="claude-haiku-4.5" ;;
-      opus)       COPILOT_MODEL="claude-opus-4.5" ;;
+      opus)       COPILOT_MODEL="claude-opus-4.6" ;;
       *)          COPILOT_MODEL="$MODEL_ARG" ;;
     esac
 

@@ -74,7 +74,7 @@ class RunLlmScript(unittest.TestCase):
         argv = data["argv"]
         self.assertIn("-p", argv)
         self.assertEqual(argv[argv.index("-p") + 1], "Read AGENT_BRIEF.md")
-        self.assertEqual(argv[argv.index("--model") + 1], "claude-sonnet-4.5")
+        self.assertEqual(argv[argv.index("--model") + 1], "claude-sonnet-4.6")
         self.assertEqual(argv[argv.index("--output-format") + 1], "json")
         self.assertEqual(argv[argv.index("--stream") + 1], "off")
         self.assertEqual(argv[argv.index("--max-ai-credits") + 1], "25")
@@ -89,7 +89,7 @@ class RunLlmScript(unittest.TestCase):
         make_fake_bin(self.bin_dir, "copilot", self.recorded)
         for model_in, expected in (
             ("haiku", "claude-haiku-4.5"),
-            ("opus", "claude-opus-4.5"),
+            ("opus", "claude-opus-4.6"),
             ("gpt-5.4", "gpt-5.4"),
             ("auto", "auto"),
         ):
