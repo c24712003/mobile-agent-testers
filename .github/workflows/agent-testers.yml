@@ -56,14 +56,6 @@ on:
       bug_report:
         description: "Bug to reproduce instead of exploring: an issue (owner/repo#123 or its URL) or the steps as text. Agents follow it: read it first"
         default: ""
-      agent_cli:
-        description: "Agent CLI engine: copilot (GitHub Copilot CLI via COPILOT_GITHUB_TOKEN) or claude (Claude Code)"
-        type: choice
-        options: [copilot, claude]
-        default: copilot
-      copilot_max_ai_credits:
-        description: "Optional cap on Copilot AI credits per phone session (empty = no extra cap)"
-        default: ""
       model:
         description: "Model: sonnet, opus, haiku, auto, or a full model id (e.g. claude-sonnet-4.5, gpt-5.4)"
         default: sonnet
@@ -269,7 +261,7 @@ jobs:
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
         run: openssl enc -d -aes-256-cbc -pbkdf2 -in app.apk.enc -out app.apk -pass env:ARTIFACT_PASSPHRASE
       - name: Tools (Pillow, Agent CLI)
-        env: { AGENT_CLI: "${{ inputs.agent_cli }}" }
+        env: { AGENT_CLI: "${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}" }
         run: |
           pip install -q pillow
           if [ "$AGENT_CLI" = "copilot" ]; then
@@ -341,9 +333,9 @@ jobs:
       - name: Emulator + agent
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          AGENT_CLI: ${{ inputs.agent_cli }}
+          AGENT_CLI: ${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}
           COPILOT_GITHUB_TOKEN: ${{ (inputs.replay_traces == '' || inputs.repair != '') && secrets.COPILOT_GITHUB_TOKEN || '' }}
-          COPILOT_MAX_AI_CREDITS: ${{ inputs.copilot_max_ai_credits }}
+          COPILOT_MAX_AI_CREDITS: ${{ vars.COPILOT_MAX_AI_CREDITS || '' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ (inputs.replay_traces == '' || inputs.repair != '') && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           ANTHROPIC_API_KEY: ${{ (inputs.replay_traces == '' || inputs.repair != '') && secrets.ANTHROPIC_API_KEY || '' }}
           PERSONA: ${{ matrix.persona }}
@@ -421,7 +413,7 @@ jobs:
       - name: Latest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - name: Tools (AXe, Pillow, Agent CLI)
-        env: { AGENT_CLI: "${{ inputs.agent_cli }}" }
+        env: { AGENT_CLI: "${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}" }
         run: |
           brew install -q cameroncooke/axe/axe
           python3 -m pip install -q --break-system-packages pillow
@@ -478,9 +470,9 @@ jobs:
 
       - name: Agent
         env:
-          AGENT_CLI: ${{ inputs.agent_cli }}
+          AGENT_CLI: ${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          COPILOT_MAX_AI_CREDITS: ${{ inputs.copilot_max_ai_credits }}
+          COPILOT_MAX_AI_CREDITS: ${{ vars.COPILOT_MAX_AI_CREDITS || '' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PERSONA: ${{ matrix.persona }}
@@ -526,7 +518,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }   # no token in .git/config: the agent reads text the app wrote
       - name: Tools (Playwright with WebKit and Chromium, Agent CLI)
-        env: { AGENT_CLI: "${{ inputs.agent_cli }}" }
+        env: { AGENT_CLI: "${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}" }
         run: |
           python3 -m pip install -q playwright==1.58.0 pillow
           python3 -m playwright install --with-deps webkit chromium > /dev/null
@@ -557,9 +549,9 @@ jobs:
       # the tester is told where a link to one of them would have gone.
       - name: Browser + agent
         env:
-          AGENT_CLI: ${{ inputs.agent_cli }}
+          AGENT_CLI: ${{ inputs.llm_base_url != '' && 'claude' || vars.AGENT_CLI || 'copilot' }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          COPILOT_MAX_AI_CREDITS: ${{ inputs.copilot_max_ai_credits }}
+          COPILOT_MAX_AI_CREDITS: ${{ vars.COPILOT_MAX_AI_CREDITS || '' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PERSONA: ${{ matrix.persona }}

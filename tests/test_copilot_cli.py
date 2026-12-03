@@ -200,9 +200,22 @@ class CopilotWiring(unittest.TestCase):
 
     def test_workflow_supports_copilot_cli_and_token(self):
         wf = (ROOT / ".github/workflows/agent-testers.yml").read_text(encoding="utf-8")
-        self.assertIn("agent_cli:", wf)
+        self.assertIn("AGENT_CLI:", wf)
         self.assertIn("@github/copilot", wf)
         self.assertIn("COPILOT_GITHUB_TOKEN", wf)
+        # GitHub Actions limits workflow_dispatch to at most 25 inputs
+        in_inputs = False
+        input_count = 0
+        for line in wf.splitlines():
+            if line.strip() == "inputs:":
+                in_inputs = True
+                continue
+            if in_inputs:
+                if line and not line.startswith(" "):
+                    break
+                if line.startswith("      ") and not line.startswith("       ") and line.rstrip().endswith(":"):
+                    input_count += 1
+        self.assertLessEqual(input_count, 25, f"workflow_dispatch has {input_count} inputs (GitHub max is 25)")
 
 
 if __name__ == "__main__":
